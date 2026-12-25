@@ -150,7 +150,7 @@ textarea{font:inherit;color:inherit;width:100%;background:var(--up);border:0;bor
 <div class="pan" id="p1" hidden><section><h3>Мои преподы</h3><ul id="tl" class="rows"></ul>
 <form id="tf" autocomplete="off"><input id="tn" class="wide" maxlength="100" placeholder="Имя" aria-label="Имя препода"><input id="ts" maxlength="100" placeholder="Предмет" aria-label="Предмет" list="subj"><input id="tc" maxlength="200" placeholder="Телеграм, почта или телефон" aria-label="Контакт"><button class="go wide">Добавить препода</button></form></section>
 <section><h3>Я препод</h3><p class="hint">Составь список дедлайнов и отправь студентам код. Они вставят его у себя, и всё появится в их календаре.</p><ul id="ql" class="rows"></ul>
-<form id="qf" autocomplete="off"><input id="qw" class="wide" maxlength="200" placeholder="Что сдать" aria-label="Что сдать"><input id="qs" class="wide" maxlength="100" placeholder="Предмет" aria-label="Предмет" list="subj"><input id="qa" class="wide" maxlength="100" placeholder="Кому: ФМОИД, 1 курс, гр. 14" aria-label="Кому"><label>День<input id="qd" type="date"></label><label>Время<input id="qh" type="time" value="23:59"></label><button class="wide" style="background:var(--up)">В список</button><button type="button" class="go wide" id="qc" disabled>Скопировать код</button></form></section></div>
+<form id="qf" autocomplete="off"><input id="qw" class="wide" maxlength="200" placeholder="Что сдать" aria-label="Что сдать"><input id="qs" class="wide" maxlength="100" placeholder="Предмет" aria-label="Предмет" list="subj"><input id="qa" class="wide" maxlength="100" placeholder="Кому: ФМОІТ, 1 курс, гр. 14" aria-label="Кому"><label>День<input id="qd" type="date"></label><label>Время<input id="qh" type="time" value="23:59"></label><button class="wide" style="background:var(--up)">В список</button><button type="button" class="go wide" id="qc" disabled>Скопировать код</button></form></section></div>
 </main>
 <div id="toasts" role="alert"></div>
 <script>
@@ -168,11 +168,11 @@ const on=(e,k)=>{if(sys(e)||k<e.date||alien(e))return false;if(!e.rep)return k==
 const of=k=>[...ev.values()].filter(e=>on(e,k)).sort((a,b)=>(a.time||'').localeCompare(b.time||'')||a.title.localeCompare(b.title));
 // Faculty, year and group: hide imported deadlines that name only someone else's
 const sys=e=>['g','me','t','td'].includes(e.kind);
-const norm=x=>String(x||'').toUpperCase().replace(/[ІЇI]/g,'И').replace(/[ЄE]/g,'Е').replace(/O/g,'О').replace(/M/g,'М').replace(/[^0-9А-ЯҐ]/g,'');
+const norm=x=>String(x||'').toUpperCase().replace(/[ІЇI]/g,'И').replace(/[ЄE]/g,'Е').replace(/O/g,'О').replace(/M/g,'М').replace(/T/g,'Т').replace(/[^0-9А-ЯҐ]/g,'');
 const me=()=>ev.get('me');
-function alien(e){const p=me();if(!p||e.mine||!/^[mp]-/.test(e.id))return false;const t=`${e.title} | ${e.subj||''} | ${e.whom||''}`,L='A-Za-zА-Яа-яІіЇїЄєҐґ';
+function alien(e){const p=me();if(!p||e.mine||!/^[mp]-/.test(e.id))return false;const t=`${e.title} | ${e.subj||''} | ${(e.whom||'').toUpperCase()}`,L='A-Za-zА-Яа-яІіЇїЄєҐґ';
  const no=(own,found)=>own&&found.length&&!found.includes(own);
- const fac=(t.match(new RegExp(`(?<![${L}])Ф[А-ЯІЇЄҐOMEI]{2,6}(?![${L}])`,'g'))||[]).map(norm);
+ const fac=(t.match(new RegExp(`(?<![${L}])Ф[А-ЯІЇЄҐOMEIT]{2,6}(?![${L}])`,'g'))||[]).map(norm);
  const yr=[...t.matchAll(/(\d)(?:\s*[-–]?\s*(?:й|ий|ый|го))?\s*курс/gi),...t.matchAll(/курс[а-яі]*\s*[:№-]?\s*(\d)(?!\d)/gi)].map(m=>m[1]);
  const gr=[],num=x=>{for(const m of x.matchAll(/(\d{1,3})(?:\s*[-–]\s*(\d{1,3}))?/g)){const a=+m[1],b=+(m[2]||a);for(let i=a;i<=Math.min(b,a+30);i++)gr.push(String(i));if(b<a)gr.push(String(b))}};
  for(const m of t.matchAll(/(?<![A-Za-zА-Яа-яІіЇїЄє])(?:гр\.?|груп+(?:а|и|і|у|ы|е|ам|ах)?(?![А-Яа-яІіЇїЄє]))\s*[:№]?\s*((?:\d{1,3}\s?[а-яі]?(?![а-яі])\s*(?:[,;–-]|та|і|и|й)?\s*)+)/gi))num(m[1]);
