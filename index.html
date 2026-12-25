@@ -136,7 +136,7 @@ textarea{font:inherit;color:inherit;width:100%;background:var(--up);border:0;bor
 </style>
 <main id="v1" hidden>
 <h1>Универ</h1><button id="me" aria-expanded="false"></button>
-<form id="pf" autocomplete="off" hidden><label>Факультет<input id="pa" maxlength="20" placeholder="Сокращённо"></label><label>Курс<select id="pc"><option value="">Не указан</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label><label>Группа<input id="pg" maxlength="10"></label><button class="go wide">Сохранить</button></form>
+<form id="pf" autocomplete="off" hidden><label>Факультет<input id="pa" maxlength="20" placeholder="Сокращённо"></label><label>Курс<select id="pc"><option value="">Не указан</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label><label>Группа<input id="pg" maxlength="10"></label><button class="go wide">Сохранить</button></form>
 <div id="sub" role="tablist" aria-label="Разделы"><button role="tab" id="s0">Дедлайны</button><button role="tab" id="s1">Преподы</button></div>
 <div class="pan" id="p0"><section><p id="near"></p><ul id="dls"></ul><button id="foreign" hidden></button>
 <form id="df" autocomplete="off"><input id="dw" class="wide" maxlength="200" placeholder="Что сдать" aria-label="Что сдать"><input id="ds" class="wide" maxlength="100" placeholder="Предмет" aria-label="Предмет" list="subj"><datalist id="subj"></datalist>
@@ -150,7 +150,7 @@ textarea{font:inherit;color:inherit;width:100%;background:var(--up);border:0;bor
 <div class="pan" id="p1" hidden><section><h3>Мои преподы</h3><ul id="tl" class="rows"></ul>
 <form id="tf" autocomplete="off"><input id="tn" class="wide" maxlength="100" placeholder="Имя" aria-label="Имя препода"><input id="ts" maxlength="100" placeholder="Предмет" aria-label="Предмет" list="subj"><input id="tc" maxlength="200" placeholder="Телеграм, почта или телефон" aria-label="Контакт"><button class="go wide">Добавить препода</button></form></section>
 <section><h3>Я препод</h3><p class="hint">Составь список дедлайнов и отправь студентам код. Они вставят его у себя, и всё появится в их календаре.</p><ul id="ql" class="rows"></ul>
-<form id="qf" autocomplete="off"><input id="qw" class="wide" maxlength="200" placeholder="Что сдать" aria-label="Что сдать"><input id="qs" class="wide" maxlength="100" placeholder="Предмет" aria-label="Предмет" list="subj"><input id="qa" class="wide" maxlength="100" placeholder="Кому: ФМОІТ, 1 курс, гр. 14" aria-label="Кому"><label>День<input id="qd" type="date"></label><label>Время<input id="qh" type="time" value="23:59"></label><button class="wide" style="background:var(--up)">В список</button><button type="button" class="go wide" id="qc" disabled>Скопировать код</button></form></section></div>
+<form id="qf" autocomplete="off"><input id="qw" class="wide" maxlength="200" placeholder="Что сдать" aria-label="Что сдать"><input id="qs" class="wide" maxlength="100" placeholder="Предмет" aria-label="Предмет" list="subj"><input id="qa" class="wide" maxlength="100" placeholder="Кому: ФМОИТ, 1 курс, гр. 14" aria-label="Кому"><label>День<input id="qd" type="date"></label><label>Время<input id="qh" type="time" value="23:59"></label><button class="wide" style="background:var(--up)">В список</button><button type="button" class="go wide" id="qc" disabled>Скопировать код</button></form></section></div>
 </main>
 <div id="toasts" role="alert"></div>
 <script>
