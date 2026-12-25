@@ -1,0 +1,19 @@
+name: build
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: sudo apt-get update && sudo apt-get install -y nsis
+      - run: npm ci
+      - run: npx electron-builder --win dir --x64 --publish never
+      - run: makensis -V2 setup.nsi
+      - run: gh release create "$GITHUB_REF_NAME" dist/Quiet-Calendar-Setup.exe --title "Тихий календарь $GITHUB_REF_NAME" --notes "Установщик для Windows 10 и 11."
+        env: { GH_TOKEN: "${{ github.token }}" }

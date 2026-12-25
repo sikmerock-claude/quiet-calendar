@@ -1,0 +1,40 @@
+{
+ "name": "quiet-calendar",
+ "productName": "Тихий календарь",
+ "version": "1.0.0",
+ "description": "Календарь с напоминаниями",
+ "author": "Fofa",
+ "main": "main.js",
+ "build": {
+  "appId": "ua.fofa.quietcalendar",
+  "productName": "Тихий календарь",
+  "files": [
+   "main.js",
+   "preload.js",
+   "index.html",
+   "icon.png",
+   "*.woff2"
+  ],
+  "electronLanguages": [
+   "ru",
+   "en-US"
+  ],
+  "win": {
+   "icon": "icon.png",
+   "executableName": "QuietCalendar",
+   "target": [
+    "dir"
+   ]
+  }
+ },
+ "scripts": {
+  "test": "echo \"Error: no test specified\" && exit 1"
+ },
+ "keywords": [],
+ "license": "ISC",
+ "devDependencies": {
+  "@fontsource-variable/inter": "^5.3.2",
+  "electron": "^45.8.2",
+  "electron-builder": "^26.18.0"
+ }
+}
