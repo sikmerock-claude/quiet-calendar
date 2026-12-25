@@ -43,9 +43,10 @@ const show=async()=>{const can='PushManager'in window&&'Notification'in window&&
  $('ph').textContent=ios&&!home&&!scr?'Чтобы было как приложение: внизу в Safari нажми «Поделиться», потом «На экран „Домой“». Открывай уже оттуда, там же включишь напоминания.':on?'Напоминания включены, придут даже когда календарь закрыт.':can&&Notification.permission==='denied'?'Уведомления запрещены. Включи их для календаря в настройках телефона.':'';
  $('ph').hidden=!$('ph').textContent;if($('ph').hidden&&$('pb').hidden&&$('wb').hidden)$('phone').hidden=true};
 window.native={sync:j=>post('/sync',j),taken:()=>'[]',buzz(){},
- plan:j=>{try{const n=new Date,k=n.toLocaleDateString('sv'),t=n.toTimeString().slice(0,5),d=JSON.parse(j).d.find(x=>x.k===k),c=d?d.r.filter(x=>!(x.e||x.t)||(x.e||x.t)>=t).length:0;(c?navigator.setAppBadge?.(c):navigator.clearAppBadge?.())?.catch?.(()=>{})}catch{}},
+ plan(){},
  linked:async(v,L)=>{try{if(v){cur=L;await save(L);const s=await reg?.pushManager?.getSubscription();if(s&&Notification.permission==='granted')await send(s)}
   else{cur=null;caches.delete('key');await idb(s=>s.delete('key'));const s=await reg?.pushManager?.getSubscription();if(s)await post('/sub',JSON.stringify({off:1,room:L.room,sub:{endpoint:s.endpoint}}))}}catch(e){console.warn(e)}}};
+const seen=()=>{if(document.hidden)return;try{navigator.clearAppBadge?.()?.catch?.(()=>{});caches.open('key').then(c=>c.delete('/n')).catch(()=>{})}catch{}};seen();addEventListener('visibilitychange',seen);addEventListener('focus',seen);
 addEventListener('DOMContentLoaded',async()=>{
  try{reg=await navigator.serviceWorker?.register('/sw.js')}catch{}show();
  fetch('/key').then(r=>r.json()).then(x=>key=x.key).catch(()=>{});if(ios)fetch('/widget.js').then(r=>r.text()).then(x=>tpl=x).catch(()=>{});

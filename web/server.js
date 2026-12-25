@@ -65,15 +65,15 @@ export default{
    return J({items:results,seq:results.length?results.at(-1).seq:since,more:results.length===200});
   }catch(e){console.error(e);return J({error:'server'},500)}},
  // Раз в минуту: отправить то, чему пришло время.
- async scheduled(c,env){const db=env.DB,now=Date.now();await init(db);
-  // Берём всё до следующего запуска и ждём точного времени, чтобы напоминание пришло секунда в секунду.
-  const end=now+60000,{results}=await db.prepare('SELECT DISTINCT next t FROM rooms WHERE next<=? ORDER BY next LIMIT 20').bind(end).all();let left=40;const seen=new Set;
-  const times=results.map(x=>x.t);while(times.length){const at=times.shift();if(at>Date.now())await new Promise(r=>setTimeout(r,at-Date.now()));const cut=Date.now()+300;
-   const {results:rs}=await db.prepare('SELECT room,plan FROM rooms WHERE next<=? ORDER BY next LIMIT 15').bind(cut).all();
+ async scheduled(c,env){const db=env.DB,end=Date.now()+59000;await init(db);let left=30;
+  // Всю минуту следим за ближайшим делом, чтобы напоминание пришло секунда в секунду, даже если его добавили только что.
+  while(Date.now()<end){const next=await db.prepare('SELECT MIN(next) t FROM rooms').first('t'),wait=Math.min(5000,(next??1/0)-Date.now(),end-Date.now());
+   if(wait>0){await new Promise(r=>setTimeout(r,wait));if(!next||next>Date.now()+300)continue}
+   const cut=Date.now()+300,{results:rs}=await db.prepare('SELECT room,plan FROM rooms WHERE next<=? ORDER BY next LIMIT 5').bind(cut).all();
    for(const x of rs){const p=JSON.parse(x.plan),due=p.filter(y=>y.t<=cut),rest=p.filter(y=>y.t>cut);
     const u=await db.prepare('UPDATE rooms SET plan=?,next=? WHERE room=? AND plan=?').bind(JSON.stringify(rest),rest[0]?.t??null,x.room,x.plan).run();if(!u.meta.changes)continue;
-    if(rest[0]&&rest[0].t<=end&&!seen.has(rest[0].t)){seen.add(rest[0].t);times.push(rest[0].t);times.sort((a,b)=>a-b)}
     const {results:subs}=await db.prepare('SELECT endpoint,p,a FROM subs WHERE room=?').bind(x.room).all();
-    await Promise.all(subs.flatMap(s=>due.filter(y=>Date.now()-y.t<36e5).slice(-4).map(async y=>{if(left--<=0)return;
-     for(let k=0;k<3;k++){let c;try{c=await push(env,s,y.box)}catch(e){c=String(e)}console.log('push',c,'late',Date.now()-y.t);if(c<500&&c!==429)return;await new Promise(r=>setTimeout(r,1500*(k+1)))}})))}}}
+    await Promise.all(subs.flatMap(s=>due.filter(y=>Date.now()-y.t<36e5).slice(-4).map(async y=>{
+     for(let k=0;k<3&&left-->0;k++){let c;try{c=await push(env,s,y.box)}catch(e){c=String(e)}console.log('push',c,'late',Date.now()-y.t);if(c<500&&c!==429)return;await new Promise(r=>setTimeout(r,1500*(k+1)))}})))}
+   if(!rs.length)await new Promise(r=>setTimeout(r,500))}}
 };
