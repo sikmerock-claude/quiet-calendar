@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
 <title>Тихий календарь</title>
-<meta name="claude:search" content="Минималистичный календарь с напоминаниями на чёрном фоне с мягкими градиентами, у каждого месяца свои цвета. Человек листает месяцы, выбирает день, добавляет дело со временем, повтором и напоминанием, правит и удаляет. Можно поставить как приложение на компьютер, с уведомлениями и значком в трее. Есть вкладка «Универ» с дедлайнами, оценками и своим факультетом, курсом и группой, список преподавателей и чат группы. Можно попросить Claude обычными словами добавить, перенести или удалить дела. Другие названия: ежедневник, планер, напоминалка, calendar, reminders.">
+<meta name="claude:search" content="Минималистичный календарь с напоминаниями на чёрном фоне с мягкими градиентами, у каждого месяца свои цвета. Человек листает месяцы, выбирает день, добавляет дело со временем, повтором и напоминанием, правит и удаляет. Можно поставить как приложение на компьютер, с уведомлениями и значком в трее. Есть вкладка «Универ» с дедлайнами, оценками и своим факультетом, курсом и группой и списком преподавателей. Можно попросить Claude обычными словами добавить, перенести или удалить дела. Другие названия: ежедневник, планер, напоминалка, calendar, reminders.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';font-src 'self' file:">
 <style>
@@ -114,10 +114,6 @@ main#v1:not([hidden]){display:block}
 .hint{margin:0 0 12px;font-size:14px;color:var(--mid)}
 textarea{font:inherit;color:inherit;width:100%;background:var(--up);border:0;border-radius:10px;padding:10px 12px;min-height:80px;resize:vertical}
 .pan form{margin-top:16px}.go{background:var(--g);color:#0b0b0b;font-weight:500}.go:disabled{opacity:.4}
-#log{height:min(52vh,480px);overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px 4px 4px 0}
-#log p{margin:0;max-width:80%;align-self:flex-start;background:var(--up);border-radius:12px;padding:8px 12px;overflow-wrap:anywhere;white-space:pre-wrap;user-select:text}
-#log .my{align-self:flex-end;background:var(--g);color:#0b0b0b}#log small{display:block;font-size:13px;opacity:.7}
-#cf{grid-template-columns:minmax(0,1fr) auto}#code{user-select:text;font-size:18px;overflow-wrap:anywhere;margin:0 0 8px}
 #near{margin:0 0 24px;color:var(--mid)}
 #dls,#grs{list-style:none;margin:0;padding:0}
 #dls li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;border-bottom:1px solid var(--line)}
@@ -141,7 +137,7 @@ textarea{font:inherit;color:inherit;width:100%;background:var(--up);border:0;bor
 <main id="v1" hidden>
 <h1>Универ</h1><button id="me" aria-expanded="false"></button>
 <form id="pf" autocomplete="off" hidden><label>Факультет<input id="pa" maxlength="20" placeholder="Сокращённо"></label><label>Курс<select id="pc"><option value="">Не указан</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label><label>Группа<input id="pg" maxlength="10"></label><button class="go wide">Сохранить</button></form>
-<div id="sub" role="tablist" aria-label="Разделы"><button role="tab" id="s0">Дедлайны</button><button role="tab" id="s1">Преподы</button><button role="tab" id="s2">Группа</button></div>
+<div id="sub" role="tablist" aria-label="Разделы"><button role="tab" id="s0">Дедлайны</button><button role="tab" id="s1">Преподы</button></div>
 <div class="pan" id="p0"><section><p id="near"></p><ul id="dls"></ul><button id="foreign" hidden></button>
 <form id="df" autocomplete="off"><input id="dw" class="wide" maxlength="200" placeholder="Что сдать" aria-label="Что сдать"><input id="ds" class="wide" maxlength="100" placeholder="Предмет" aria-label="Предмет" list="subj"><datalist id="subj"></datalist>
 <label>День<input id="dd" type="date"></label><label>Время<input id="dh" type="time" value="23:59"></label>
@@ -155,8 +151,6 @@ textarea{font:inherit;color:inherit;width:100%;background:var(--up);border:0;bor
 <form id="tf" autocomplete="off"><input id="tn" class="wide" maxlength="100" placeholder="Имя" aria-label="Имя препода"><input id="ts" maxlength="100" placeholder="Предмет" aria-label="Предмет" list="subj"><input id="tc" maxlength="200" placeholder="Телеграм, почта или телефон" aria-label="Контакт"><button class="go wide">Добавить препода</button></form></section>
 <section><h3>Я препод</h3><p class="hint">Составь список дедлайнов и отправь студентам код. Они вставят его у себя, и всё появится в их календаре.</p><ul id="ql" class="rows"></ul>
 <form id="qf" autocomplete="off"><input id="qw" class="wide" maxlength="200" placeholder="Что сдать" aria-label="Что сдать"><input id="qs" class="wide" maxlength="100" placeholder="Предмет" aria-label="Предмет" list="subj"><input id="qa" class="wide" maxlength="100" placeholder="Кому: ФМОИД, 1 курс, гр. 14" aria-label="Кому"><label>День<input id="qd" type="date"></label><label>Время<input id="qh" type="time" value="23:59"></label><button class="wide" style="background:var(--up)">В список</button><button type="button" class="go wide" id="qc" disabled>Скопировать код</button></form></section></div>
-<div class="pan" id="p2" hidden><section><h3>Чат группы</h3><p class="hint" id="cs">Чат работает только в программе для Windows.</p><div id="cb" hidden><div id="log" role="log"></div><form id="cf" autocomplete="off"><input id="cm" maxlength="1000" placeholder="Сообщение" aria-label="Сообщение"><button class="go">Отправить</button></form></div></section>
-<section id="cj" hidden><h3>Вход</h3><p class="hint">Один создаёт группу и кидает код остальным. У кого есть код, тот читает чат, поэтому показывай его только своим.</p><p id="code"></p><form id="jf" autocomplete="off"><input id="jn" class="wide" maxlength="40" placeholder="Как тебя зовут" aria-label="Твоё имя"><input id="jc" class="wide" maxlength="40" placeholder="Код группы" aria-label="Код группы"><button class="go">Войти</button><button type="button" class="no" id="jnew">Создать группу</button><button type="button" class="no wide" id="jx" hidden>Выйти из группы</button></form></section></div>
 </main>
 <div id="toasts" role="alert"></div>
 <script>
@@ -234,9 +228,9 @@ function uni(){const all=[...ev.values()],now=Date.now(),every=all.filter(e=>e.k
  $('avg').textContent=gr.length>1?'Средний балл: '+(gr.reduce((a,e)=>a+ +e.score,0)/gr.length).toLocaleString('ru',{maximumFractionDigits:1}):'';
  folks(all);
  $('subj').innerHTML=[...new Set(all.flatMap(e=>e.kind==='g'?[e.title]:e.subj?[e.subj]:[]))].map(x=>`<option value="${E(x)}">`).join('')}
-function sub(n){pane=n;for(let i=0;i<3;i++){$('p'+i).hidden=i!==n;$('s'+i).setAttribute('aria-selected',i===n)}if(n===2)$('log').scrollTop=1e9}
-for(let i=0;i<3;i++)$('s'+i).onclick=()=>sub(i);
-$('sub').onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:2}[e.key];if(d){sub((pane+d)%3);$('s'+pane).focus()}};
+function sub(n){pane=n;for(let i=0;i<2;i++){$('p'+i).hidden=i!==n;$('s'+i).setAttribute('aria-selected',i===n)}}
+for(let i=0;i<2;i++)$('s'+i).onclick=()=>sub(i);
+$('sub').onkeydown=e=>{if(/^Arrow(Left|Right)$/.test(e.key)){sub(1-pane);$('s'+pane).focus()}};
 function folks(all){const x=e=>`<button data-id="${E(e.id)}" aria-label="Убрать: ${E(e.title)}">✕</button>`,td=all.filter(e=>e.kind==='td').sort((a,b)=>due(a)-due(b));
  $('tl').innerHTML=all.filter(e=>e.kind==='t').sort((a,b)=>a.title.localeCompare(b.title)).map(e=>`<li><span>${E(e.title)}<small>${E([e.subj,e.contact].filter(Boolean).join(', '))}</small></span>${x(e)}</li>`).join('')||(ready?'<li class="none">Пока никого</li>':'');
  $('ql').innerHTML=td.map(e=>`<li><span>${E(e.title)}<small>${E([e.subj,near(e.date)+(e.time?' до '+e.time:''),e.whom].filter(Boolean).join(', '))}</small></span>${x(e)}</li>`).join('');$('qc').disabled=!td.length}
@@ -249,20 +243,6 @@ function unpack(t){const m=String(t).match(/QC1:([\w-]+)/);if(!m)return null;try
 $('qc').onclick=async()=>{const c=pack();try{await navigator.clipboard.writeText(c);toast('Код скопирован, отправь его студентам','Понятно')}catch{$('inc').value=c;sub(0);toast('Скопируй код из поля «От препода»','Понятно')}};
 $('inf').onsubmit=s=>{s.preventDefault();if(!ready)return;const a=unpack($('inc').value);if(!a?.length)return toast('Это не код от препода или он обрезан','Понятно');
  for(const x of a){const o=ev.get(x.id);if(o?.kind==='td')continue;put({lead:1440,rep:'',done:false,...o,...x,kind:'dl',made:Date.now()})}$('inc').value='';const h=a.filter(x=>alien({...x,kind:'dl'})).length;toast(`Дедлайнов от препода: ${a.length}`+(h?`, из них не для тебя: ${h}`:''),'Понятно')};
-// Group chat: only in the Windows app; the main process encrypts and carries it
-const chat=window.native?.chat;let msgs=[];try{msgs=JSON.parse(get('chat')||'[]')}catch{}
-const line=m=>{const p=document.createElement('p'),h=document.createElement('small');p.className=m.my?'my':'';h.textContent=(m.my?'':m.n+', ')+new Date(m.t).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});p.append(h,m.x);return p};
-function logs(){$('log').replaceChildren(...msgs.map(line));$('log').scrollTop=1e9}
-function room(){const c=get('room');$('cb').hidden=$('jx').hidden=!c;$('code').textContent=c?'Код: '+c:'';$('jn').value=get('nick')||$('jn').value;if(!c)$('cs').textContent='Создай группу или войди по коду.'}
-async function join(c){const n=$('jn').value.trim();c=c.toUpperCase().replace(/[^A-Z0-9]/g,'');if(!n)return $('jn').focus();if(c.length<12)return toast('Код группы слишком короткий','Понятно');if(c!==get('room')){msgs=[];keep('chat','')}keep('nick',n);keep('room',c);$('jc').value='';room();logs();$('cs').textContent='Подключаюсь…';chat.join(c)}
-if(chat){$('cj').hidden=false;room();logs();
- chat.on(m=>{if(m.s!==undefined){if(get('room'))$('cs').textContent=m.s?'На связи. Пока ты не в сети, сообщения могут не дойти.':'Нет связи с сервером чата, пробую снова…';return}
-  if(!get('room')||msgs.some(x=>x.i===m.i))return;msgs=[...msgs,m].slice(-300);keep('chat',JSON.stringify(msgs));$('log').append(line(m));$('log').scrollTop=1e9;if(!m.my&&(!document.hasFocus()||!cur||pane!==2))window.native.notify('Группа. '+m.n+': '+m.x)});
- $('jf').onsubmit=s=>{s.preventDefault();join($('jc').value||get('room'))};
- $('jnew').onclick=()=>{if(!$('jn').value.trim())return $('jn').focus();join([...crypto.getRandomValues(new Uint8Array(16))].map(b=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b%32]).join(''))};
- $('jx').onclick=()=>{chat.leave();keep('room','');keep('chat','');msgs=[];logs();room()};
- $('cf').onsubmit=async s=>{s.preventDefault();const x=$('cm').value.trim();if(!x)return;if(await chat.send(get('nick')||'Без имени',x))$('cm').value='';else toast('Не отправилось: нет связи','Понятно')};
- if(get('room')){$('cs').textContent='Подключаюсь…';chat.join(get('room'))}}
 function dform(e){dedit=e?.id||null;$('dw').value=e?.title||'';$('ds').value=e?.subj||'';$('dd').value=e?.date||K(add(new Date,1));$('dh').value=e?e.time||'':'23:59';dmode();if(e)$('dw').focus()}
 function dmode(){$('dgo').textContent=dedit?'Сохранить':'Добавить дедлайн';$('dno').hidden=$('dx').hidden=!dedit;$('dgo').classList.toggle('wide',!dedit)}
 $('dx').onclick=()=>dform();$('dno').onclick=()=>{const e=ev.get(dedit);dform();if(e){skip(e.id);rm(e)}};
@@ -378,7 +358,7 @@ async function boot(){
   ()=>{clearTimeout(slow);$('st').textContent='Не удалось загрузить дела. Открой календарь заново.'})}
 
 const F=['title','date','time','lead','rep','ln','lu','ask','dw','ds','dd','dh','gs','gn','pa','pc','pg','inc','tn','ts','tc','qw','qs','qa','qd','qh'];
-const start=d=>{if(d?.sel){sel=d.sel;view=D(d.view)}$('date').value=sel;if(d?.f){edit=d.edit;dedit=d.dedit;F.forEach(i=>$(i).value=d.f[i]);mode();dmode()}else dform();tab(d?.cur||0);sub(d?.pane||0);if(!$('qd').value)$('qd').value=K(add(new Date,7));draw();boot();desktop().catch(()=>{});brain().catch(()=>{})};
+const start=d=>{if(d?.sel){sel=d.sel;view=D(d.view)}$('date').value=sel;if(d?.f){edit=d.edit;dedit=d.dedit;F.forEach(i=>$(i).value=d.f[i]);mode();dmode()}else dform();tab(d?.cur||0);sub(d?.pane===1?1:0);if(!$('qd').value)$('qd').value=K(add(new Date,7));draw();boot();desktop().catch(()=>{});brain().catch(()=>{})};
 const hot=window.claude?.hot;hot?.snapshot(()=>({sel,view:K(view),edit,dedit,cur,pane,f:Object.fromEntries(F.map(i=>[i,$(i).value]))}));
 hot?.ready?hot.ready(start):start(hot?.data);
 }
