@@ -1,10 +1,12 @@
-const C='cal-3e4bd4fba0',A=['/','/inter-latin-wght-normal.woff2','/inter-cyrillic-wght-normal.woff2','/icon-192.png','/manifest.webmanifest'];
+const C='cal-13df529b55',A=['/','/inter-latin-wght-normal.woff2','/inter-cyrillic-wght-normal.woff2','/icon-192.png','/manifest.webmanifest'];
 addEventListener('install',e=>{skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(A)))});
-addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>clients.claim())));
+addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x!=='key').map(x=>caches.delete(x)))).then(()=>clients.claim())));
 addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname==='/key')return;
  if(e.request.mode==='navigate')e.respondWith(fetch(e.request).then(r=>{if(r.ok){const c=r.clone();caches.open(C).then(x=>x.put('/',c))}return r}).catch(()=>caches.match('/')));
  else e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)))});
-const key=()=>new Promise(a=>{const o=indexedDB.open('cal',1);o.onupgradeneeded=()=>o.result.createObjectStore('k');o.onerror=()=>a(null);o.onsuccess=()=>{const g=o.result.transaction('k').objectStore('k').get('key');g.onsuccess=()=>{o.result.close();a(g.result)};g.onerror=()=>a(null)}});
-addEventListener('push',e=>e.waitUntil((async()=>{let m={s:'Напоминание',b:'Открой календарь'};try{const u=Uint8Array.from(atob(e.data.text()),c=>c.charCodeAt(0));m=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},await key(),u.slice(12))))}catch{}
- await registration.showNotification(m.s,{body:m.b,icon:'/icon-192.png',badge:'/icon-192.png',tag:m.s+m.b})})()));
+const soon=(p,ms)=>Promise.race([p,new Promise(a=>setTimeout(()=>a(null),ms))]);
+const raw=async()=>{const r=await caches.match('/k');return r?crypto.subtle.importKey('raw',await r.arrayBuffer(),'AES-GCM',false,['decrypt']):null};
+const idb=()=>new Promise(a=>{const o=indexedDB.open('cal',1);o.onupgradeneeded=()=>o.result.createObjectStore('k');o.onerror=()=>a(null);o.onsuccess=()=>{const g=o.result.transaction('k').objectStore('k').get('key');g.onsuccess=()=>{o.result.close();a(g.result)};g.onerror=()=>a(null)}});
+addEventListener('push',e=>e.waitUntil((async()=>{let m={s:'Напоминание',b:'Открой календарь, пора'};try{const k=await soon(raw().catch(()=>null),2000)||await soon(idb(),2000),u=Uint8Array.from(atob(e.data.text()),c=>c.charCodeAt(0));m=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},k,u.slice(12))))}catch{}
+ await registration.showNotification(m.s,{body:m.b,icon:'/icon-192.png',badge:'/icon-192.png'})})()));
 addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>l[0]?l[0].focus():clients.openWindow('/')))});

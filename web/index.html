@@ -29,10 +29,11 @@ main{padding-left:max(52px,clamp(16px,3vw,40px))}
 @media(max-width:640px){#tabs{position:static;transform:none;grid-auto-flow:column;justify-content:start;padding:12px 16px 0}#tabs button{writing-mode:initial;transform:none;width:auto;padding:0 14px;border-radius:10px;min-height:36px;line-height:36px}main{padding-left:16px;min-height:0}}
 </style></head><body>
 <script>
-{const post=(p,b)=>fetch(p,{method:'POST',body:b,credentials:'omit'}).then(r=>r.text());
+{const post=(p,b)=>fetch(p,{method:'POST',body:b,credentials:'omit',keepalive:b.length<20000}).then(r=>r.text());
 const idb=f=>new Promise((a,b)=>{const o=indexedDB.open('cal',1);o.onupgradeneeded=()=>o.result.createObjectStore('k');o.onerror=()=>b(o.error);o.onsuccess=()=>{const t=o.result.transaction('k','readwrite');f(t.objectStore('k'));t.oncomplete=()=>{o.result.close();a()};t.onerror=()=>b(t.error)}});
 const $=i=>document.getElementById(i),ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,home=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true,scr=/^#k=/.test(location.hash);
 const url=u=>btoa(String.fromCharCode(...new Uint8Array(u))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
+const save=async L=>{await(await caches.open('key')).put('/k',new Response(L.raw));await idb(s=>s.put(L.key,'key')).catch(()=>{})};
 let cur=null,reg=null,key='',tpl='';
 const b64=u=>btoa(String.fromCharCode(...u));
 const cover=async o=>{const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},cur.key,new TextEncoder().encode(JSON.stringify(o)))),u=new Uint8Array(12+c.length);u.set(iv);u.set(c,12);return b64(u)};
@@ -43,12 +44,12 @@ const show=async()=>{const can='PushManager'in window&&'Notification'in window&&
  $('ph').hidden=!$('ph').textContent;if($('ph').hidden&&$('pb').hidden&&$('wb').hidden)$('phone').hidden=true};
 window.native={sync:j=>post('/sync',j),taken:()=>'[]',buzz(){},
  plan:j=>{try{const n=new Date,k=n.toLocaleDateString('sv'),t=n.toTimeString().slice(0,5),d=JSON.parse(j).d.find(x=>x.k===k),c=d?d.r.filter(x=>!(x.e||x.t)||(x.e||x.t)>=t).length:0;(c?navigator.setAppBadge?.(c):navigator.clearAppBadge?.())?.catch?.(()=>{})}catch{}},
- linked:async(v,L)=>{try{if(v){cur=L;await idb(s=>s.put(L.key,'key'));const s=await reg?.pushManager?.getSubscription();if(s&&Notification.permission==='granted')await send(s)}
-  else{cur=null;await idb(s=>s.delete('key'));const s=await reg?.pushManager?.getSubscription();if(s)await post('/sub',JSON.stringify({off:1,room:L.room,sub:{endpoint:s.endpoint}}))}}catch(e){console.warn(e)}}};
+ linked:async(v,L)=>{try{if(v){cur=L;await save(L);const s=await reg?.pushManager?.getSubscription();if(s&&Notification.permission==='granted')await send(s)}
+  else{cur=null;caches.delete('key');await idb(s=>s.delete('key'));const s=await reg?.pushManager?.getSubscription();if(s)await post('/sub',JSON.stringify({off:1,room:L.room,sub:{endpoint:s.endpoint}}))}}catch(e){console.warn(e)}}};
 addEventListener('DOMContentLoaded',async()=>{
  try{reg=await navigator.serviceWorker?.register('/sw.js')}catch{}show();
  fetch('/key').then(r=>r.json()).then(x=>key=x.key).catch(()=>{});if(ios)fetch('/widget.js').then(r=>r.text()).then(x=>tpl=x).catch(()=>{});
- $('pb').onclick=async()=>{const b=$('pb');b.disabled=true;b.textContent='Включаю…';try{const p=Notification.requestPermission(),ok=await p;if(ok!=='granted')return;const L=await linkUp();if(!L?.key)throw 0;cur=L;await idb(s=>s.put(L.key,'key'));
+ $('pb').onclick=async()=>{const b=$('pb');b.disabled=true;b.textContent='Включаю…';try{const p=Notification.requestPermission(),ok=await p;if(ok!=='granted')return;const L=await linkUp();if(!L?.key)throw 0;cur=L;await save(L);
    const k=key||(await(await fetch('/key')).json()).key,s=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))});
    const a=await send(s,{s:'Напоминания включены',b:'Вот так они и будут приходить'});if(!a.ok)throw 0}catch(e){$('ph').hidden=false;$('ph').textContent='Не получилось включить. Проверь интернет и попробуй ещё раз.';b.disabled=false;b.textContent='Попробовать ещё раз';return}finally{b.disabled=false}show()};
  $('wb').onclick=async()=>{const l=$('ws'),h=l.hidden=!l.hidden;$('wb').setAttribute('aria-expanded',!h);if(h)return;l.textContent='';const L=await linkUp();const li=(t,b)=>{const x=document.createElement('li');x.append(t);if(b)x.append(b);l.append(x)};
@@ -413,7 +414,7 @@ const agenda=()=>{const now=Date.now(),out=[],days=[];
  out.sort((a,b)=>a.t-b.t);return{a:out.slice(0,400),d:days}};
 let link=null,stamp={},syncing=null,again=false,st2=0;
 const saveStamp=()=>keep('stamp',JSON.stringify(stamp)),saveLink=()=>keep('link',link?JSON.stringify({code:link.code,since:link.since}):'');
-const touch=id=>{if(!link)return;stamp[id]=[Math.max(Date.now(),(stamp[id]?.[0]||0)+1),1];saveStamp();clearTimeout(st2);st2=setTimeout(sync,700)};
+const touch=id=>{if(!link)return;stamp[id]=[Math.max(Date.now(),(stamp[id]?.[0]||0)+1),1];saveStamp();clearTimeout(st2);st2=setTimeout(sync,60)};
 const AB='0123456789ABCDEFGHJKMNPQRSTVWXYZ',plain=c=>String(c).toUpperCase().replace(/[OО]/g,'0').replace(/[ILІ]/g,'1').replace(/[А-Я]/g,x=>({А:'A',В:'B',С:'C',Е:'E',Н:'H',К:'K',М:'M',Р:'P',Т:'T',Х:'X'})[x]||x).replace(/[^0-9A-Z]/g,'');
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)},un64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -424,18 +425,19 @@ const cover=async(L,o)=>{const iv=crypto.getRandomValues(new Uint8Array(12)),c=n
 const lock=async(id,t)=>{const iv=crypto.getRandomValues(new Uint8Array(12)),T=new TextEncoder,e=ev.get(id),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},link.key,T.encode(JSON.stringify(e?{e,t}:{id,del:1,t})))),u=new Uint8Array(12+c.length);u.set(iv);u.set(c,12);
  return{id:hex(await crypto.subtle.sign('HMAC',link.mac,T.encode(id))),t,box:b64(u)}};
 const unlock=async x=>{const u=un64(x.box);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},link.key,u.slice(12))))};
+const digest=async L=>{const g=agenda(),pl=g.a.filter(x=>x.t<Date.now()+60*864e5).slice(0,60),dd=g.d.slice(0,7).map(d=>({...d,m:d.r.length,r:d.r.slice(0,6).map(({id,...x})=>({...x,s:x.s.slice(0,60)}))})),sig=JSON.stringify([pl.map(x=>[x.t,x.s,x.b]),dd]);
+ if(sig===L.sig)return null;return{sig,up:{plan:await Promise.all(pl.map(async x=>({t:x.t,box:await cover(L,{s:x.s.slice(0,200),b:x.b.slice(0,200)})}))),days:await cover(L,dd)}}};
 async function sync(){if(!link?.key||!ready)return false;if(syncing){again=true;return syncing}
  const L=link;
- syncing=(async()=>{try{let more=true;while(more&&link===L){
+ syncing=(async()=>{try{let more=true,first=Object.values(stamp).some(x=>x[1])&&L.since;while(more&&link===L){const g=first?await digest(L):null;first=0;
    const ids=Object.keys(stamp).filter(i=>stamp[i][1]).slice(0,100),sent=ids.map(i=>stamp[i][0]),items=await Promise.all(ids.map((i,n)=>lock(i,sent[n])));
-   const a=JSON.parse(await window.native.sync(JSON.stringify({room:L.room,since:L.since,items})));if(!Array.isArray(a.items))throw Error(a.error||'bad');if(link!==L)return false;
+   const a=JSON.parse(await window.native.sync(JSON.stringify({room:L.room,since:L.since,items,...g?.up})));if(!Array.isArray(a.items))throw Error(a.error||'bad');if(link!==L)return false;if(g)L.sig=g.sig;
    const got=await Promise.all(a.items.map(x=>unlock(x).catch(()=>null)));let ch=false;if(link!==L)return false;
    ids.forEach((i,n)=>{if(stamp[i]?.[0]===sent[n])stamp[i][1]=0});
    for(const o of got){const id=o?.e?.id||o?.id;if(typeof id!=='string'||!Number.isFinite(o.t)||o.t<=(stamp[id]?.[0]||0))continue;
     if(o.del){ev.delete(id);skip(id)}else{if(!o.e.title||!/^\d{4}-\d\d-\d\d$/.test(o.e.date))continue;ev.set(id,o.e)}stamp[id]=[o.t,0];ch=true}
    L.since=a.seq;if(ch){local();draw()}saveStamp();saveLink();more=a.more||Object.values(stamp).some(x=>x[1])}
-  const g=agenda(),pl=g.a.filter(x=>x.t<Date.now()+60*864e5).slice(0,60),dd=g.d.slice(0,7).map(d=>({...d,m:d.r.length,r:d.r.slice(0,6).map(({id,...x})=>({...x,s:x.s.slice(0,60)}))})),sig=JSON.stringify([pl.map(x=>[x.t,x.s,x.b]),dd]);
-  if(sig!==L.sig&&link===L){const a=JSON.parse(await window.native.sync(JSON.stringify({room:L.room,since:L.since,plan:await Promise.all(pl.map(async x=>({t:x.t,box:await cover(L,{s:x.s.slice(0,200),b:x.b.slice(0,200)})}))),days:await cover(L,dd)})));if(!Array.isArray(a.items))throw Error(a.error||'bad');L.sig=sig;if(a.items.length)again=true}
+  const g=await digest(L);if(g&&link===L){const a=JSON.parse(await window.native.sync(JSON.stringify({room:L.room,since:L.since,...g.up})));if(!Array.isArray(a.items))throw Error(a.error||'bad');L.sig=g.sig;if(a.items.length)again=true}
   L.ok=Date.now();L.err='';return true}catch(e){L.err=/full/.test(e)?'Слишком много записей.':'Нет связи, попробую ещё раз сама.';return false}finally{syncing=null;linked();if(again){again=false;setTimeout(sync,300)}}})();
  return syncing}
 function linked(){if(!window.native?.sync)return;$('lk').hidden=false;linked.s??=$('st').textContent;$('st').textContent=link?'Дела хранятся на твоих устройствах, на сервере они зашифрованы.':linked.s;$('lk').textContent=link?'Связано с другим устройством':'Связать телефон и компьютер';$('lf').hidden=!!link;$('lc').hidden=$('lx').hidden=!link;
