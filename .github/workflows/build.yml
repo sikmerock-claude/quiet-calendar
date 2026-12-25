@@ -1,7 +1,8 @@
 name: build
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths-ignore: ['README.md']
 permissions:
   contents: write
 jobs:
@@ -15,5 +16,9 @@ jobs:
       - run: npm ci
       - run: npx electron-builder --win dir --x64 --publish never
       - run: makensis -V2 setup.nsi
-      - run: gh release create "$GITHUB_REF_NAME" dist/Quiet-Calendar-Setup.exe --title "Тихий календарь $GITHUB_REF_NAME" --notes "Установщик для Windows 10 и 11."
+      - name: Release this version once
+        run: |
+          V="v$(node -p "require('./package.json').version")"
+          if gh release view "$V" >/dev/null 2>&1; then echo "$V already released"; exit 0; fi
+          gh release create "$V" dist/Quiet-Calendar-Setup.exe --target "$GITHUB_SHA" --title "Тихий календарь $V" --notes "Установщик для Windows 10 и 11."
         env: { GH_TOKEN: "${{ github.token }}" }
