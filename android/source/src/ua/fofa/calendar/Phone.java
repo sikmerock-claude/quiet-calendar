@@ -6,9 +6,13 @@ class Phone{
  final Context c;WebView w;final Handler h=new Handler(Looper.getMainLooper());
  Phone(Context c,WebView w){this.c=c.getApplicationContext();this.w=w;}
  @JavascriptInterface public void plan(String j){Alarm.save(c,j);}
+ /** Запасная копия дел на случай, если память экрана пропадёт. */
+ @JavascriptInterface public void keep(String j){try{Ui.write(new File(c.getFilesDir(),"copy.json"),j.getBytes("UTF-8"));}catch(Exception e){android.util.Log.w("cal","keep",e);}}
+ @JavascriptInterface public String kept(){try{return new String(Ui.all(new FileInputStream(new File(c.getFilesDir(),"copy.json")),20000000),"UTF-8");}catch(Exception e){return "";}}
  @JavascriptInterface public String taken(){return Alarm.taken(c);}
  @JavascriptInterface public void linked(boolean on){Bg.set(c,on);}
  @JavascriptInterface public void buzz(){h.post(new Runnable(){public void run(){if(w!=null)w.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK);}});}
+ @JavascriptInterface public void update(){h.post(new Runnable(){public void run(){c.startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse("https://github.com/sikmerock-claude/quiet-calendar/releases/latest/download/Quiet-Calendar-Android.apk")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));}});}
  @JavascriptInterface public void copy(final String t){h.post(new Runnable(){public void run(){((ClipboardManager)c.getSystemService(Context.CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("",t));}});}
  @JavascriptInterface public void moodle(String u,int id){go(u,null,id);}
  @JavascriptInterface public void sync(String j,int id){go(SERVER,j,id);}

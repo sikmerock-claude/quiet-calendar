@@ -23,7 +23,7 @@ Section
  CreateShortcut "$SMPROGRAMS\Тихий календарь.lnk" "$INSTDIR\QuietCalendar.exe"
  CreateShortcut "$DESKTOP\Тихий календарь (программа).lnk" "$INSTDIR\QuietCalendar.exe"
  WriteRegStr HKCU "${U}" "DisplayName" "Тихий календарь"
- WriteRegStr HKCU "${U}" "DisplayVersion" "1.3.2"
+ WriteRegStr HKCU "${U}" "DisplayVersion" "1.4.0"
  WriteRegStr HKCU "${U}" "DisplayIcon" "$INSTDIR\QuietCalendar.exe"
  WriteRegStr HKCU "${U}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
 SectionEnd

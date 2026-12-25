@@ -9,10 +9,10 @@ public class Bg extends JobService{
  public class Bridge extends Phone{final JobParameters a;Bridge(JobParameters a){super(Bg.this,Bg.this.w);this.a=a;}
   @JavascriptInterface public void bgDone(){h.post(new Runnable(){public void run(){if(end())jobFinished(a,false);}});}}
  boolean end(){if(w==null)return false;p.w=null;w.destroy();w=null;return true;}
- @Override public boolean onStartJob(JobParameters a){if(Main.live)return false;
+ @Override public boolean onStartJob(JobParameters a){final Context app=getApplicationContext();if(Main.live)return false;new Thread(new Runnable(){public void run(){try{Ui.check(app);}catch(Exception e){android.util.Log.w("cal","ui",e);}}}).start();
   try{w=new WebView(this);}catch(RuntimeException e){return false;}
   w.getSettings().setJavaScriptEnabled(true);w.getSettings().setDomStorageEnabled(true);w.getSettings().setAllowFileAccess(true);p=new Bridge(a);w.addJavascriptInterface(p,"Phone");
   w.setWebViewClient(new WebViewClient(){boolean once;@Override public void onPageFinished(WebView v,String u){if(!once){once=true;v.evaluateJavascript("phoneBg()",null);}}});
-  w.loadUrl("file:///android_asset/index.html#bg");return true;}
+  w.loadUrl(Ui.url(this)+"#bg");return true;}
  @Override public boolean onStopJob(JobParameters a){end();return true;}
 }

@@ -1,7 +1,7 @@
 {
  "name": "quiet-calendar",
  "productName": "Тихий календарь",
- "version": "1.3.2",
+ "version": "1.4.0",
  "description": "Календарь с напоминаниями",
  "author": "Fofa",
  "main": "main.js",
@@ -10,7 +10,7 @@
   "productName": "Тихий календарь",
   "files": [
    "main.js",
-   "preload.js",
+   "preload.js", "ui.js", "ui.txt",
    "index.html",
    "icon.png",
    "*.woff2"

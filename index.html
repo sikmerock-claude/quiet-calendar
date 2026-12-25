@@ -419,6 +419,7 @@ const resume=()=>{linked();try{const l=JSON.parse(get('link')||'null');stamp=JSO
 window.linkUp=async()=>{if(!link)await join([...crypto.getRandomValues(new Uint8Array(16))].map(x=>AB[x%32]).join(''));return link};
 window.phoneBg=async()=>{for(let i=0;i<40&&!link?.ok&&!link?.err;i++)await new Promise(r=>setTimeout(r,500));return!!link?.ok};
 setInterval(()=>{if(link&&!document.hidden)sync()},10000);addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});addEventListener('online',()=>sync());
+window.appNew=()=>toast('Вышла новая версия программы','Скачать',()=>window.native?.update?.(),0);
 async function put(e){const old=ev.get(e.id);ev.set(e.id,e);if(!col)touch(e.id);draw();
  if(!col)return local();
  try{const{id,...x}=e;await col.doc(id).set(x)}catch(r){old?ev.set(e.id,old):ev.delete(e.id);draw();toast('Не сохранилось: '+e.title,'Ещё раз',()=>put(e),0)}}

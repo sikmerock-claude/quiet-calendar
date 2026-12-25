@@ -27,9 +27,11 @@ main{padding-left:max(52px,clamp(16px,3vw,40px))}
 @media(max-width:640px){#tabs{position:static;transform:none;grid-auto-flow:column;justify-content:start;padding:12px 16px 0}#tabs button{writing-mode:initial;transform:none;width:auto;padding:0 14px;border-radius:10px;min-height:36px;line-height:36px}main{padding-left:16px;min-height:0}}
 </style></head><body>
 <script>
+try{if(window.Phone?.kept&&!localStorage.getItem('events')){const o=JSON.parse(Phone.kept()||'{}');for(const k in o)localStorage.setItem(k,o[k])}}catch{}
 if(window.Phone){let n=0;const wait={};window.phoneDone=(id,ok,t)=>{const w=wait[id];delete wait[id];if(w)ok?w[0](t):w[1](Error(t))};
-window.native={moodle:u=>new Promise((a,b)=>{wait[++n]=[a,b];Phone.moodle(u,n)}),sync:j=>new Promise((a,b)=>{wait[++n]=[a,b];Phone.sync(j,n)}),linked:v=>Phone.linked(!!v),plan:j=>Phone.plan(j),taken:()=>Phone.taken(),buzz:()=>Phone.buzz()};
+window.native={moodle:u=>new Promise((a,b)=>{wait[++n]=[a,b];Phone.moodle(u,n)}),sync:j=>new Promise((a,b)=>{wait[++n]=[a,b];Phone.sync(j,n)}),linked:v=>Phone.linked(!!v),plan:j=>{Phone.plan(j);try{Phone.keep(JSON.stringify({...localStorage}))}catch{}},taken:()=>Phone.taken(),buzz:()=>Phone.buzz()};
 try{Object.defineProperty(navigator,'clipboard',{value:{writeText:t=>{Phone.copy(t);return Promise.resolve()}}})}catch{}}
+window.phoneIdle=()=>![...document.querySelectorAll('input:not([type=date]):not([type=time]):not([type=number]):not([type=password]),textarea')].some(e=>e.value.trim());
 window.phoneBack=()=>{const t=document.getElementById('t1');if(t.getAttribute('aria-selected')!=='true')return false;document.getElementById('t0').click();return true};
 </script>
 <nav id="tabs" role="tablist" aria-label="Вкладки"><button role="tab" id="t0" aria-selected="true">Календарь</button><button role="tab" id="t1" aria-selected="false">Универ</button></nav>
@@ -290,6 +292,7 @@ const plan=()=>{if(ready&&window.native?.plan)window.native.plan(JSON.stringify(
 const taken=()=>{let l=[];try{l=JSON.parse(window.native?.taken?.()||'[]')}catch{}for(const id of l){const e=ev.get(id);if(e?.kind==='dl'&&!e.done)put({...e,done:true,made:Date.now()})}};
 window.phoneOpen=(what,text)=>{taken();if(what==='new'){tab(0);pick(K(new Date));setTimeout(()=>$('title').focus(),50)}
  else if(what==='share'){if(/QC1:/.test(text)){tab(1);sub(0);$('inc').value=text;$('inc').scrollIntoView({block:'center'})}else{tab(0);pick(K(new Date));$('title').value=String(text).trim().slice(0,200);$('title').focus()}}else if(what==='today')pick(K(new Date))};
+window.phoneNew=()=>toast('Вышла новая версия приложения','Скачать',()=>window.Phone?.update?.(),0);
 const local=()=>{setTimeout(plan);try{localStorage.setItem('events',JSON.stringify([...ev.values()]))}catch{toast('Не сохранилось','Понятно')}};
 const get=k=>{try{return localStorage.getItem(k)||''}catch{return''}},keep=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch{}};
 let dedit=null,cur=0,pane=0,showAll=false;
