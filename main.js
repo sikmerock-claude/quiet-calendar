@@ -3,6 +3,7 @@ let win,tray,quit=false;
 if(!app.requestSingleInstanceLock())app.quit();else{
  app.setAppUserModelId('ua.fofa.quietcalendar');
  try{const l=path.join(app.getPath('appData'),'Microsoft/Windows/Start Menu/Programs/Тихий календарь.lnk');if(process.platform==='win32'&&require('fs').existsSync(l))shell.writeShortcutLink(l,'update',{target:process.execPath,appUserModelId:'ua.fofa.quietcalendar'})}catch{}
+ require('./chat.js')(ipcMain,()=>win,app);
  ipcMain.handle('moodle',async(e,u)=>{const x=new URL(String(u));if(!/^https?:$/.test(x.protocol)||!x.pathname.endsWith('/calendar/export_execute.php'))throw Error('url');
   const r=await net.fetch(x.href,{signal:AbortSignal.timeout(20000),credentials:'omit'});if(!r.ok)throw Error('http');const t=await r.text();if(t.length>5e6)throw Error('size');return t});
  const show=()=>{win.show();win.focus()};

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
 <title>Тихий календарь</title>
-<meta name="claude:search" content="Минималистичный календарь с напоминаниями на чёрном фоне с мягкими градиентами, у каждого месяца свои цвета. Человек листает месяцы, выбирает день, добавляет дело со временем, повтором и напоминанием, правит и удаляет. Можно поставить как приложение на компьютер, с уведомлениями и значком в трее. Есть вкладка «Универ» с дедлайнами и оценками. Можно попросить Claude обычными словами добавить, перенести или удалить дела. Другие названия: ежедневник, планер, напоминалка, calendar, reminders.">
+<meta name="claude:search" content="Минималистичный календарь с напоминаниями на чёрном фоне с мягкими градиентами, у каждого месяца свои цвета. Человек листает месяцы, выбирает день, добавляет дело со временем, повтором и напоминанием, правит и удаляет. Можно поставить как приложение на компьютер, с уведомлениями и значком в трее. Есть вкладка «Универ» с дедлайнами, оценками и своим факультетом, курсом и группой, список преподавателей и чат группы. Можно попросить Claude обычными словами добавить, перенести или удалить дела. Другие названия: ежедневник, планер, напоминалка, calendar, reminders.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';font-src 'self' file:">
 <style>
@@ -99,6 +99,25 @@ form label{font-size:13px;color:var(--low)}
 </main>
 <style>
 #v1 h1{margin-bottom:6px}#v1 h3{font-size:20px;font-weight:500;margin:0 0 12px}
+#me{padding:0;min-height:36px;color:var(--mid);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--low)}#me:hover{color:var(--ink)}
+#v1 #pf{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);margin:8px 0 20px}
+#foreign{padding:0;font-size:14px;color:var(--mid);text-decoration:underline;text-underline-offset:4px}
+#dls .alien .ed,#dls .alien .ok{opacity:.45}#dls .mine{font-size:14px;padding:0 10px;background:var(--up)}
+main#v1:not([hidden]){display:block}
+.pan{display:grid;gap:clamp(24px,4vw,56px);grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){.pan{grid-template-columns:minmax(0,1.9fr) minmax(270px,1fr)}}
+#sub{display:flex;gap:4px;margin:10px 0 28px;border-bottom:1px solid var(--line)}
+#sub button{color:var(--mid);border-radius:10px 10px 0 0;padding:0 14px}#sub button:hover{color:var(--ink);background:var(--up)}
+#sub [aria-selected=true]{color:var(--ink);box-shadow:inset 0 -2px var(--b)}
+.rows{list-style:none;margin:0;padding:0}.rows li{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0;overflow-wrap:anywhere}
+.rows small{display:block;color:var(--mid);font-size:14px;user-select:text}.rows button{padding:0;color:var(--low)}
+.hint{margin:0 0 12px;font-size:14px;color:var(--mid)}
+textarea{font:inherit;color:inherit;width:100%;background:var(--up);border:0;border-radius:10px;padding:10px 12px;min-height:80px;resize:vertical}
+.pan form{margin-top:16px}.go{background:var(--g);color:#0b0b0b;font-weight:500}.go:disabled{opacity:.4}
+#log{height:min(52vh,480px);overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px 4px 4px 0}
+#log p{margin:0;max-width:80%;align-self:flex-start;background:var(--up);border-radius:12px;padding:8px 12px;overflow-wrap:anywhere;white-space:pre-wrap;user-select:text}
+#log .my{align-self:flex-end;background:var(--g);color:#0b0b0b}#log small{display:block;font-size:13px;opacity:.7}
+#cf{grid-template-columns:minmax(0,1fr) auto}#code{user-select:text;font-size:18px;overflow-wrap:anywhere;margin:0 0 8px}
 #near{margin:0 0 24px;color:var(--mid)}
 #dls,#grs{list-style:none;margin:0;padding:0}
 #dls li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;border-bottom:1px solid var(--line)}
@@ -120,14 +139,25 @@ form label{font-size:13px;color:var(--low)}
 #moo p{margin:0 0 10px;font-size:14px;color:var(--mid)}#moo form{margin-top:0}
 </style>
 <main id="v1" hidden>
-<section><h1>Универ</h1><p id="near"></p><ul id="dls"></ul>
+<h1>Универ</h1><button id="me" aria-expanded="false"></button>
+<form id="pf" autocomplete="off" hidden><label>Факультет<input id="pa" maxlength="20" placeholder="Сокращённо"></label><label>Курс<select id="pc"><option value="">Не указан</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label><label>Группа<input id="pg" maxlength="10"></label><button class="go wide">Сохранить</button></form>
+<div id="sub" role="tablist" aria-label="Разделы"><button role="tab" id="s0">Дедлайны</button><button role="tab" id="s1">Преподы</button><button role="tab" id="s2">Группа</button></div>
+<div class="pan" id="p0"><section><p id="near"></p><ul id="dls"></ul><button id="foreign" hidden></button>
 <form id="df" autocomplete="off"><input id="dw" class="wide" maxlength="200" placeholder="Что сдать" aria-label="Что сдать"><input id="ds" class="wide" maxlength="100" placeholder="Предмет" aria-label="Предмет" list="subj"><datalist id="subj"></datalist>
 <label>День<input id="dd" type="date"></label><label>Время<input id="dh" type="time" value="23:59"></label>
 <button class="go" id="dgo" disabled>Добавить дедлайн</button><button type="button" class="no" id="dno" hidden>Удалить</button><button type="button" class="no wide" id="dx" hidden>Отмена</button></form></section>
 <section id="side">
 <div><h3>Оценки</h3><ul id="grs"></ul><p id="avg"></p><form id="gf" autocomplete="off"><input id="gs" maxlength="100" placeholder="Предмет" aria-label="Предмет" list="subj"><input id="gn" type="number" min="0" max="100" step="any" placeholder="Балл" aria-label="Балл"><button class="go">Записать</button></form></div>
 <div id="moo" hidden><h3>Moodle</h3><p id="ms">Вставь ссылку на экспорт календаря, и дедлайны будут подтягиваться сами. В Moodle: Календарь, «Экспорт календаря», «Получить URL».</p><form id="mf" autocomplete="off"><input id="mu" class="wide" type="password" placeholder="Ссылка из Moodle" aria-label="Ссылка из Moodle"><button class="go">Обновить</button><button type="button" class="no" id="moff" hidden>Отключить</button></form></div>
-</section></main>
+<div><h3>От препода</h3><p class="hint">Вставь код, который прислал препод, и дедлайны добавятся сами.</p><form id="inf" autocomplete="off"><textarea id="inc" aria-label="Код от препода" placeholder="Код начинается с QC1"></textarea><button class="go wide">Добавить</button></form></div>
+</section></div>
+<div class="pan" id="p1" hidden><section><h3>Мои преподы</h3><ul id="tl" class="rows"></ul>
+<form id="tf" autocomplete="off"><input id="tn" class="wide" maxlength="100" placeholder="Имя" aria-label="Имя препода"><input id="ts" maxlength="100" placeholder="Предмет" aria-label="Предмет" list="subj"><input id="tc" maxlength="200" placeholder="Телеграм, почта или телефон" aria-label="Контакт"><button class="go wide">Добавить препода</button></form></section>
+<section><h3>Я препод</h3><p class="hint">Составь список дедлайнов и отправь студентам код. Они вставят его у себя, и всё появится в их календаре.</p><ul id="ql" class="rows"></ul>
+<form id="qf" autocomplete="off"><input id="qw" class="wide" maxlength="200" placeholder="Что сдать" aria-label="Что сдать"><input id="qs" class="wide" maxlength="100" placeholder="Предмет" aria-label="Предмет" list="subj"><input id="qa" class="wide" maxlength="100" placeholder="Кому: ФМОИД, 1 курс, гр. 14" aria-label="Кому"><label>День<input id="qd" type="date"></label><label>Время<input id="qh" type="time" value="23:59"></label><button class="wide" style="background:var(--up)">В список</button><button type="button" class="go wide" id="qc" disabled>Скопировать код</button></form></section></div>
+<div class="pan" id="p2" hidden><section><h3>Чат группы</h3><p class="hint" id="cs">Чат работает только в программе для Windows.</p><div id="cb" hidden><div id="log" role="log"></div><form id="cf" autocomplete="off"><input id="cm" maxlength="1000" placeholder="Сообщение" aria-label="Сообщение"><button class="go">Отправить</button></form></div></section>
+<section id="cj" hidden><h3>Вход</h3><p class="hint">Один создаёт группу и кидает код остальным. У кого есть код, тот читает чат, поэтому показывай его только своим.</p><p id="code"></p><form id="jf" autocomplete="off"><input id="jn" class="wide" maxlength="40" placeholder="Как тебя зовут" aria-label="Твоё имя"><input id="jc" class="wide" maxlength="40" placeholder="Код группы" aria-label="Код группы"><button class="go">Войти</button><button type="button" class="no" id="jnew">Создать группу</button><button type="button" class="no wide" id="jx" hidden>Выйти из группы</button></form></section></div>
+</main>
 <div id="toasts" role="alert"></div>
 <script>
 {
@@ -139,9 +169,23 @@ let ev=new Map,sel=K(new Date),view=D(sel),edit=null,col=null,ready=false,desk=n
 const HUE=['8fd3ff b9c2ff e3d0ff','a9c8ff e0c3f5 ffb8cf','b8e8d0 d6efb0 ffe3a8','ffc9dc ffd9b8 fff0b0','c4f0a8 a8ead0 a8dcff','ffe08a ffc08f ff9fb0','ffd27a ff9f8a ff93bd','ffb87a ff9a8f f3a0d0','ffd890 f5b088 d9a0a8','ffb070 ff8f78 d98fc0','c9b8a8 b8b8d0 9fc4e0','8fd3ff b9c2ff ffc4dc'];
 const fired=new Set;try{JSON.parse(localStorage.getItem('fired')||'[]').forEach(x=>fired.add(x))}catch{}
 
-const on=(e,k)=>{if(e.kind==='g'||k<e.date)return false;if(!e.rep)return k===e.date;if(e.rep==='d')return true;
+const on=(e,k)=>{if(sys(e)||k<e.date||alien(e))return false;if(!e.rep)return k===e.date;if(e.rep==='d')return true;
  if(e.rep==='w')return D(k).getDay()===D(e.date).getDay();return e.rep==='m'?k.slice(8)===e.date.slice(8):k.slice(5)===e.date.slice(5)};
 const of=k=>[...ev.values()].filter(e=>on(e,k)).sort((a,b)=>(a.time||'').localeCompare(b.time||'')||a.title.localeCompare(b.title));
+// Faculty, year and group: hide imported deadlines that name only someone else's
+const sys=e=>['g','me','t','td'].includes(e.kind);
+const norm=x=>String(x||'').toUpperCase().replace(/[ІЇI]/g,'И').replace(/[ЄE]/g,'Е').replace(/O/g,'О').replace(/M/g,'М').replace(/[^0-9А-ЯҐ]/g,'');
+const me=()=>ev.get('me');
+function alien(e){const p=me();if(!p||e.mine||!/^[mp]-/.test(e.id))return false;const t=`${e.title} | ${e.subj||''} | ${e.whom||''}`,L='A-Za-zА-Яа-яІіЇїЄєҐґ';
+ const no=(own,found)=>own&&found.length&&!found.includes(own);
+ const fac=(t.match(new RegExp(`(?<![${L}])Ф[А-ЯІЇЄҐOMEI]{2,6}(?![${L}])`,'g'))||[]).map(norm);
+ const yr=[...t.matchAll(/(\d)(?:\s*[-–]?\s*(?:й|ий|ый|го))?\s*курс/gi),...t.matchAll(/курс[а-яі]*\s*[:№-]?\s*(\d)(?!\d)/gi)].map(m=>m[1]);
+ const gr=[],num=x=>{for(const m of x.matchAll(/(\d{1,3})(?:\s*[-–]\s*(\d{1,3}))?/g)){const a=+m[1],b=+(m[2]||a);for(let i=a;i<=Math.min(b,a+30);i++)gr.push(String(i));if(b<a)gr.push(String(b))}};
+ for(const m of t.matchAll(/(?<![A-Za-zА-Яа-яІіЇїЄє])(?:гр\.?|груп+(?:а|и|і|у|ы|е|ам|ах)?(?![А-Яа-яІіЇїЄє]))\s*[:№]?\s*((?:\d{1,3}\s?[а-яі]?(?![а-яі])\s*(?:[,;–-]|та|і|и|й)?\s*)+)/gi))num(m[1]);
+ for(const m of t.matchAll(/((?:\d{1,3}\s?[а-яі]?\s*(?:[,;–-])\s*)*\d{1,3}\s?[а-яі]?)\s*(?:гр\.|груп+(?:а|и|і|у|ы|е)?(?![А-Яа-яІіЇїЄє])|гр(?![А-Яа-яІіЇїЄє]))/gi))num(m[1]);
+ for(const m of t.matchAll(/(?<!\d)(\d{2})у(?![А-Яа-яІіЇїЄє])/gi))gr.push(String(+m[1]));
+ const g=(String(p.group||'').match(/\d+/)||[])[0];
+ return!!(no(norm(p.fac),fac)||no(String(p.year||''),yr)||no(g&&String(+g),gr))}
 const at=(e,k)=>{const d=D(k),[h,m]=(e.time||'09:00').split(':');d.setHours(h,m);return +d};
 const near=k=>{const n=Math.round((D(k)-D(K(new Date)))/864e5);return n===0?'сегодня':n===1?'завтра':D(k).toLocaleDateString('ru',{day:'numeric',month:'long'})};
 
@@ -171,28 +215,64 @@ function mode(){$('own').hidden=$('lead').value!=='x';$('save').textContent=edit
 function toast(txt,label,fn,ms=6000){const d=document.createElement('div'),b=document.createElement('button');d.append(txt,b);b.textContent=label;const x=()=>d.remove();b.onclick=()=>{x();fn?.()};$('toasts').append(d);if(ms)setTimeout(x,ms)}
 
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
-const leads=e=>e.done||!(e.lead>=0)?[]:e.kind==='dl'?[...new Set([e.lead,180])]:[e.lead];
+const leads=e=>e.done||sys(e)||alien(e)||!(e.lead>=0)?[]:e.kind==='dl'?[...new Set([e.lead,180])]:[e.lead];
 const local=()=>{try{localStorage.setItem('events',JSON.stringify([...ev.values()]))}catch{toast('Не сохранилось','Понятно')}};
 const get=k=>{try{return localStorage.getItem(k)||''}catch{return''}},keep=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch{}};
-let dedit=null,cur=0;
+let dedit=null,cur=0,pane=0,showAll=false;
 function tab(n){cur=n;$('v0').hidden=!!n;$('v1').hidden=!n;$('t0').setAttribute('aria-selected',!n);$('t1').setAttribute('aria-selected',!!n)}
 $('t0').onclick=()=>tab(0);$('t1').onclick=()=>tab(1);
 $('tabs').onkeydown=e=>{if(/^Arrow/.test(e.key)){e.preventDefault();tab(1-cur);$('t'+cur).focus()}};
 const due=e=>{const d=D(e.date),[h,m]=(e.time||'23:59').split(':');d.setHours(h,m);return +d};
 const left=e=>{const ms=due(e)-Date.now();if(e.done)return'сдано';if(ms<0)return'просрочено';const h=Math.floor(ms/36e5);if(h<1)return'меньше часа';if(h<24)return`${h} ч`;const n=Math.round((D(e.date)-D(K(new Date)))/864e5);return`${n} дн`};
-function uni(){const all=[...ev.values()],now=Date.now(),dl=all.filter(e=>e.kind==='dl'&&(!e.done||due(e)>now-14*864e5)).sort((a,b)=>!!a.done-!!b.done||due(a)-due(b)),gr=all.filter(e=>e.kind==='g').sort((a,b)=>a.title.localeCompare(b.title));
- const nx=dl.find(e=>!e.done&&due(e)>now),late=dl.filter(e=>!e.done&&due(e)<now).length;
+function uni(){const all=[...ev.values()],now=Date.now(),every=all.filter(e=>e.kind==='dl'&&(!e.done||due(e)>now-14*864e5)),hid=every.filter(alien).length,p=me(),dl=every.filter(e=>showAll||!alien(e)).sort((a,b)=>alien(a)-alien(b)||!!a.done-!!b.done||due(a)-due(b)),gr=all.filter(e=>e.kind==='g').sort((a,b)=>a.title.localeCompare(b.title));
+ $('me').textContent=p&&(p.fac||p.year||p.group)?[p.fac,p.year&&p.year+' курс',p.group&&'группа '+p.group].filter(Boolean).join(', '):'Указать факультет, курс и группу';
+ $('foreign').hidden=!hid;$('foreign').textContent=showAll?'Спрятать чужие':`Скрыто чужих: ${hid}. Показать`;
+ const nx=dl.find(e=>!alien(e)&&!e.done&&due(e)>now),late=dl.filter(e=>!alien(e)&&!e.done&&due(e)<now).length;
  $('near').textContent=(nx?`Ближайший: ${nx.title}, ${near(nx.date)}${nx.time?' до '+nx.time:''}.`:ready?'Сдавать пока нечего.':'')+(late?` Просрочено: ${late}.`:'');
- $('dls').innerHTML=dl.map(e=>`<li class="${e.done?'done':due(e)-now<2*864e5?'hot':''}" data-id="${E(e.id)}"><button class="ok" aria-pressed="${!!e.done}" aria-label="Сдано: ${E(e.title)}"></button><button class="ed" aria-label="Изменить: ${E(e.title)}">${E(e.title)}<small>${E([e.subj,near(e.date)+(e.time?' до '+e.time:'')].filter(Boolean).join(', '))}</small></button><em>${left(e)}</em></li>`).join('');
+ $('dls').innerHTML=dl.map(e=>`<li class="${alien(e)?'alien':e.done?'done':due(e)-now<2*864e5?'hot':''}" data-id="${E(e.id)}"><button class="ok" aria-pressed="${!!e.done}" aria-label="Сдано: ${E(e.title)}"></button><button class="ed" aria-label="Изменить: ${E(e.title)}">${E(e.title)}<small>${E([e.subj,near(e.date)+(e.time?' до '+e.time:'')].filter(Boolean).join(', '))}</small></button>${alien(e)?'<button class="mine">Это моё</button>':`<em>${left(e)}</em>`}</li>`).join('');
  $('grs').innerHTML=gr.map(e=>`<li>${E(e.title)}<b>${E(e.score)}</b><button data-id="${E(e.id)}" aria-label="Убрать: ${E(e.title)}">✕</button></li>`).join('')||(ready?'<li class="none">Пока пусто</li>':'');
  $('avg').textContent=gr.length>1?'Средний балл: '+(gr.reduce((a,e)=>a+ +e.score,0)/gr.length).toLocaleString('ru',{maximumFractionDigits:1}):'';
+ folks(all);
  $('subj').innerHTML=[...new Set(all.flatMap(e=>e.kind==='g'?[e.title]:e.subj?[e.subj]:[]))].map(x=>`<option value="${E(x)}">`).join('')}
+function sub(n){pane=n;for(let i=0;i<3;i++){$('p'+i).hidden=i!==n;$('s'+i).setAttribute('aria-selected',i===n)}if(n===2)$('log').scrollTop=1e9}
+for(let i=0;i<3;i++)$('s'+i).onclick=()=>sub(i);
+$('sub').onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:2}[e.key];if(d){sub((pane+d)%3);$('s'+pane).focus()}};
+function folks(all){const x=e=>`<button data-id="${E(e.id)}" aria-label="Убрать: ${E(e.title)}">✕</button>`,td=all.filter(e=>e.kind==='td').sort((a,b)=>due(a)-due(b));
+ $('tl').innerHTML=all.filter(e=>e.kind==='t').sort((a,b)=>a.title.localeCompare(b.title)).map(e=>`<li><span>${E(e.title)}<small>${E([e.subj,e.contact].filter(Boolean).join(', '))}</small></span>${x(e)}</li>`).join('')||(ready?'<li class="none">Пока никого</li>':'');
+ $('ql').innerHTML=td.map(e=>`<li><span>${E(e.title)}<small>${E([e.subj,near(e.date)+(e.time?' до '+e.time:''),e.whom].filter(Boolean).join(', '))}</small></span>${x(e)}</li>`).join('');$('qc').disabled=!td.length}
+$('tl').onclick=$('ql').onclick=s=>{const b=s.target.closest('button');b&&rm(ev.get(b.dataset.id))};
+$('tf').onsubmit=s=>{s.preventDefault();const title=$('tn').value.trim();if(!ready||!title)return $('tn').focus();put({id:uid(),kind:'t',title,subj:$('ts').value.trim(),contact:$('tc').value.trim(),date:K(new Date),time:'',lead:-1,rep:'',made:Date.now()});$('tn').value=$('ts').value=$('tc').value='';$('tn').focus()};
+$('qf').onsubmit=s=>{s.preventDefault();const title=$('qw').value.trim(),date=$('qd').value;if(!ready||!title)return $('qw').focus();if(!date)return $('qd').focus();put({id:'p-'+uid(),kind:'td',title,subj:$('qs').value.trim(),whom:$('qa').value.trim(),date,time:$('qh').value,lead:-1,rep:'',made:Date.now()});$('qw').value='';$('qw').focus()};
+const pack=()=>'QC1:'+btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify([...ev.values()].filter(e=>e.kind==='td').slice(0,60).map(e=>[e.id,e.title,e.subj,e.whom,e.date,e.time]))))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+function unpack(t){const m=String(t).match(/QC1:([\w-]+)/);if(!m)return null;try{const a=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
+ return a.slice(0,60).filter(x=>Array.isArray(x)&&/^p-\w{1,40}$/.test(x[0])&&typeof x[1]==='string'&&x[1].trim()&&/^\d{4}-\d\d-\d\d$/.test(x[4])&&K(D(x[4]))===x[4]).map(x=>({id:x[0],title:x[1].slice(0,200),subj:String(x[2]||'').slice(0,100),whom:String(x[3]||'').slice(0,100),date:x[4],time:/^([01]\d|2[0-3]):[0-5]\d$/.test(x[5])?x[5]:''}))}catch{return null}}
+$('qc').onclick=async()=>{const c=pack();try{await navigator.clipboard.writeText(c);toast('Код скопирован, отправь его студентам','Понятно')}catch{$('inc').value=c;sub(0);toast('Скопируй код из поля «От препода»','Понятно')}};
+$('inf').onsubmit=s=>{s.preventDefault();if(!ready)return;const a=unpack($('inc').value);if(!a?.length)return toast('Это не код от препода или он обрезан','Понятно');
+ for(const x of a){const o=ev.get(x.id);if(o?.kind==='td')continue;put({lead:1440,rep:'',done:false,...o,...x,kind:'dl',made:Date.now()})}$('inc').value='';const h=a.filter(x=>alien({...x,kind:'dl'})).length;toast(`Дедлайнов от препода: ${a.length}`+(h?`, из них не для тебя: ${h}`:''),'Понятно')};
+// Group chat: only in the Windows app; the main process encrypts and carries it
+const chat=window.native?.chat;let msgs=[];try{msgs=JSON.parse(get('chat')||'[]')}catch{}
+const line=m=>{const p=document.createElement('p'),h=document.createElement('small');p.className=m.my?'my':'';h.textContent=(m.my?'':m.n+', ')+new Date(m.t).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});p.append(h,m.x);return p};
+function logs(){$('log').replaceChildren(...msgs.map(line));$('log').scrollTop=1e9}
+function room(){const c=get('room');$('cb').hidden=$('jx').hidden=!c;$('code').textContent=c?'Код: '+c:'';$('jn').value=get('nick')||$('jn').value;if(!c)$('cs').textContent='Создай группу или войди по коду.'}
+async function join(c){const n=$('jn').value.trim();c=c.toUpperCase().replace(/[^A-Z0-9]/g,'');if(!n)return $('jn').focus();if(c.length<12)return toast('Код группы слишком короткий','Понятно');if(c!==get('room')){msgs=[];keep('chat','')}keep('nick',n);keep('room',c);$('jc').value='';room();logs();$('cs').textContent='Подключаюсь…';chat.join(c)}
+if(chat){$('cj').hidden=false;room();logs();
+ chat.on(m=>{if(m.s!==undefined){if(get('room'))$('cs').textContent=m.s?'На связи. Пока ты не в сети, сообщения могут не дойти.':'Нет связи с сервером чата, пробую снова…';return}
+  if(!get('room')||msgs.some(x=>x.i===m.i))return;msgs=[...msgs,m].slice(-300);keep('chat',JSON.stringify(msgs));$('log').append(line(m));$('log').scrollTop=1e9;if(!m.my&&(!document.hasFocus()||!cur||pane!==2))window.native.notify('Группа. '+m.n+': '+m.x)});
+ $('jf').onsubmit=s=>{s.preventDefault();join($('jc').value||get('room'))};
+ $('jnew').onclick=()=>{if(!$('jn').value.trim())return $('jn').focus();join([...crypto.getRandomValues(new Uint8Array(16))].map(b=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b%32]).join(''))};
+ $('jx').onclick=()=>{chat.leave();keep('room','');keep('chat','');msgs=[];logs();room()};
+ $('cf').onsubmit=async s=>{s.preventDefault();const x=$('cm').value.trim();if(!x)return;if(await chat.send(get('nick')||'Без имени',x))$('cm').value='';else toast('Не отправилось: нет связи','Понятно')};
+ if(get('room')){$('cs').textContent='Подключаюсь…';chat.join(get('room'))}}
 function dform(e){dedit=e?.id||null;$('dw').value=e?.title||'';$('ds').value=e?.subj||'';$('dd').value=e?.date||K(add(new Date,1));$('dh').value=e?e.time||'':'23:59';dmode();if(e)$('dw').focus()}
 function dmode(){$('dgo').textContent=dedit?'Сохранить':'Добавить дедлайн';$('dno').hidden=$('dx').hidden=!dedit;$('dgo').classList.toggle('wide',!dedit)}
 $('dx').onclick=()=>dform();$('dno').onclick=()=>{const e=ev.get(dedit);dform();if(e){skip(e.id);rm(e)}};
 $('df').onsubmit=s=>{s.preventDefault();if(!ready)return;const title=$('dw').value.trim(),date=$('dd').value;if(!title)return $('dw').focus();if(!date)return $('dd').focus();
  const o=dedit&&ev.get(dedit);const e={lead:1440,rep:'',done:false,...o,id:dedit||uid(),kind:'dl',title,subj:$('ds').value.trim(),date,time:$('dh').value,made:Date.now()};dform();put(e)};
-$('dls').onclick=s=>{const b=s.target.closest('button');if(!b)return;const e=ev.get(b.parentNode.dataset.id);b.className==='ok'?put({...e,done:!e.done}):dform(e)};
+$('dls').onclick=s=>{const b=s.target.closest('button');if(!b)return;const e=ev.get(b.parentNode.dataset.id);b.className==='mine'?put({...e,mine:true}):b.className==='ok'?put({...e,done:!e.done}):dform(e)};
+$('foreign').onclick=()=>{showAll=!showAll;uni()};
+const pfill=()=>{const p=me();$('pa').value=p?.fac||'';$('pc').value=p?.year||'';$('pg').value=p?.group||''};
+$('me').onclick=()=>{const h=!$('pf').hidden;$('pf').hidden=h;$('me').setAttribute('aria-expanded',!h);if(!h){pfill();$('pa').focus()}};
+$('pf').onsubmit=s=>{s.preventDefault();if(!ready)return;put({id:'me',kind:'me',title:'Профиль',date:K(new Date),time:'',lead:-1,rep:'',fac:$('pa').value.trim(),year:$('pc').value,group:$('pg').value.trim(),made:Date.now()});$('pf').hidden=true;$('me').setAttribute('aria-expanded',false)};
 $('gf').onsubmit=s=>{s.preventDefault();if(!ready)return;const title=$('gs').value.trim(),n=$('gn').value;if(!title)return $('gs').focus();if(n==='')return $('gn').focus();
  const o=[...ev.values()].find(e=>e.kind==='g'&&e.title.toLowerCase()===title.toLowerCase());put({...o,id:o?.id||uid(),kind:'g',title,score:+n,date:K(new Date),time:'',lead:-1,rep:'',made:Date.now()});$('gs').value=$('gn').value='';$('gs').focus()};
 $('grs').onclick=s=>{const b=s.target.closest('button');b&&rm(ev.get(b.dataset.id))};
@@ -221,7 +301,7 @@ $('grid').onclick=e=>{const b=e.target.closest('button');b&&pick(b.dataset.k)};
 $('grid').onkeydown=e=>{const n={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key];if(n){e.preventDefault();pick(K(add(D(e.target.dataset.k),n)))}};
 const go=n=>{view=new Date(view.getFullYear(),view.getMonth()+n,1);draw()};
 $('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);$('today').onclick=()=>pick(K(new Date));
-$('list').onclick=e=>{const b=e.target.closest('button');if(b){const e=ev.get(b.dataset.id);if(e.kind==='dl'){tab(1);dform(e)}else{form(e);$('title').focus()}}};
+$('list').onclick=e=>{const b=e.target.closest('button');if(b){const e=ev.get(b.dataset.id);if(e.kind==='dl'){tab(1);sub(0);dform(e)}else{form(e);$('title').focus()}}};
 $('cancel').onclick=()=>form();$('del').onclick=()=>{const e=ev.get(edit);form();e&&rm(e)};
 $('f').onsubmit=s=>{s.preventDefault();if(!ready)return;let title=$('title').value.trim(),time=$('time').value;
  const m=!time&&title.match(/(?:^|\s)(?:в\s+)?([01]?\d|2[0-3]):([0-5]\d)(?=\s|$)/i);
@@ -271,9 +351,9 @@ const clean=(x,o)=>{const e={...o};if(typeof x.title==='string'&&x.title.trim())
 async function brain(){const ai=await window.claude?.use('sample');if(!ai)return;$('ai').hidden=false;
  $('ai').onsubmit=async s=>{s.preventDefault();const q=$('ask').value.trim();if(!q||busy||!ready)return;
   busy=true;$('go').disabled=true;$('ans').textContent='Думаю…';
-  const n=new Date,t=K(n),all=[...ev.values()].filter(e=>e.rep||e.kind==='g'||e.date>=K(add(n,-31))).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,300).map(({made,...e})=>e);
+  const n=new Date,t=K(n),all=[...ev.values()].filter(e=>e.kind!=='me'&&e.kind!=='td').filter(e=>e.rep||e.kind==='g'||e.date>=K(add(n,-31))).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,300).map(({made,...e})=>e);
   const week=Array.from({length:14},(_,i)=>{const d=add(n,i);return d.toLocaleDateString('ru',{weekday:'short'})+' '+K(d)}).join(', ');
-  const say=[{role:'user',content:RULES},...talk,{role:'user',content:`Сейчас ${t} ${P(n.getHours())}:${P(n.getMinutes())}. Ближайшие дни: ${week}. Открыт день ${sel}.\nДела: ${JSON.stringify(all)}\n\nПросьба: ${q}`}];
+  const say=[{role:'user',content:RULES},...talk,{role:'user',content:`Сейчас ${t} ${P(n.getHours())}:${P(n.getMinutes())}. Ближайшие дни: ${week}. Открыт день ${sel}.${me()?` Учёба: факультет ${me().fac||'не указан'}, курс ${me().year||'не указан'}, группа ${me().group||'не указана'}; из вставленных текстов бери только относящееся к ним или общее.`:''}\nДела: ${JSON.stringify(all)}\n\nПросьба: ${q}`}];
   try{const a=await ai.json(say,{cache:false});const back=[];let go='';
    for(const id of Array.isArray(a.remove)?a.remove:[]){const o=ev.get(id);if(o){back.push(()=>put(o));rm(o,1)}}
    for(const x of Array.isArray(a.change)?a.change:[]){const o=x&&ev.get(x.id),e=o&&clean(x,o);if(e){back.push(()=>put(o));put(e);go=e.date}}
@@ -297,9 +377,9 @@ async function boot(){
   ev=new Map(s.docs.map(d=>[d.id,{...d.data(),id:d.id}]).filter(([,e])=>e.title&&/^\d{4}-\d\d-\d\d$/.test(e.date)));$('st').textContent='';go()},
   ()=>{clearTimeout(slow);$('st').textContent='Не удалось загрузить дела. Открой календарь заново.'})}
 
-const F=['title','date','time','lead','rep','ln','lu','ask','dw','ds','dd','dh','gs','gn'];
-const start=d=>{if(d?.sel){sel=d.sel;view=D(d.view)}$('date').value=sel;if(d?.f){edit=d.edit;dedit=d.dedit;F.forEach(i=>$(i).value=d.f[i]);mode();dmode()}else dform();tab(d?.cur||0);draw();boot();desktop().catch(()=>{});brain().catch(()=>{})};
-const hot=window.claude?.hot;hot?.snapshot(()=>({sel,view:K(view),edit,dedit,cur,f:Object.fromEntries(F.map(i=>[i,$(i).value]))}));
+const F=['title','date','time','lead','rep','ln','lu','ask','dw','ds','dd','dh','gs','gn','pa','pc','pg','inc','tn','ts','tc','qw','qs','qa','qd','qh'];
+const start=d=>{if(d?.sel){sel=d.sel;view=D(d.view)}$('date').value=sel;if(d?.f){edit=d.edit;dedit=d.dedit;F.forEach(i=>$(i).value=d.f[i]);mode();dmode()}else dform();tab(d?.cur||0);sub(d?.pane||0);if(!$('qd').value)$('qd').value=K(add(new Date,7));draw();boot();desktop().catch(()=>{});brain().catch(()=>{})};
+const hot=window.claude?.hot;hot?.snapshot(()=>({sel,view:K(view),edit,dedit,cur,pane,f:Object.fromEntries(F.map(i=>[i,$(i).value]))}));
 hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script></body></html>
