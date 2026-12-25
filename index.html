@@ -170,7 +170,7 @@ const of=k=>[...ev.values()].filter(e=>on(e,k)).sort((a,b)=>(a.time||'').localeC
 const sys=e=>['g','me','t','td'].includes(e.kind);
 const norm=x=>String(x||'').toUpperCase().replace(/[ІЇI]/g,'И').replace(/[ЄE]/g,'Е').replace(/O/g,'О').replace(/M/g,'М').replace(/T/g,'Т').replace(/[^0-9А-ЯҐ]/g,'');
 const me=()=>ev.get('me');
-function alien(e){const p=me();if(!p||e.mine||!/^[mp]-/.test(e.id))return false;const t=`${e.title} | ${e.subj||''} | ${(e.whom||'').toUpperCase()}`,L='A-Za-zА-Яа-яІіЇїЄєҐґ';
+function alien(e){const p=me();if(!p||e.mine||!/^[mpr]-/.test(e.id))return false;const t=`${e.title} | ${e.subj||''} | ${(e.whom||'').toUpperCase()}`,L='A-Za-zА-Яа-яІіЇїЄєҐґ';
  const no=(own,found)=>own&&found.length&&!found.includes(own);
  const fac=(t.match(new RegExp(`(?<![${L}])Ф[А-ЯІЇЄҐOMEIT]{2,6}(?![${L}])`,'g'))||[]).map(norm);
  const yr=[...t.matchAll(/(\d)(?:\s*[-–]?\s*(?:й|ий|ый|го))?\s*курс/gi),...t.matchAll(/курс[а-яі]*\s*[:№-]?\s*(\d)(?!\d)/gi)].map(m=>m[1]);
@@ -242,7 +242,7 @@ function unpack(t){const m=String(t).match(/QC1:([\w-]+)/);if(!m)return null;try
  return a.slice(0,60).filter(x=>Array.isArray(x)&&/^p-\w{1,40}$/.test(x[0])&&typeof x[1]==='string'&&x[1].trim()&&/^\d{4}-\d\d-\d\d$/.test(x[4])&&K(D(x[4]))===x[4]).map(x=>({id:x[0],title:x[1].slice(0,200),subj:String(x[2]||'').slice(0,100),whom:String(x[3]||'').slice(0,100),date:x[4],time:/^([01]\d|2[0-3]):[0-5]\d$/.test(x[5])?x[5]:''}))}catch{return null}}
 $('qc').onclick=async()=>{const c=pack();try{await navigator.clipboard.writeText(c);toast('Код скопирован, отправь его студентам','Понятно')}catch{$('inc').value=c;sub(0);toast('Скопируй код из поля «От препода»','Понятно')}};
 $('inf').onsubmit=s=>{s.preventDefault();if(!ready)return;const a=unpack($('inc').value);if(!a?.length)return toast('Это не код от препода или он обрезан','Понятно');
- for(const x of a){const o=ev.get(x.id);if(o?.kind==='td')continue;put({lead:1440,rep:'',done:false,...o,...x,kind:'dl',made:Date.now()})}$('inc').value='';const h=a.filter(x=>alien({...x,kind:'dl'})).length;toast(`Дедлайнов от препода: ${a.length}`+(h?`, из них не для тебя: ${h}`:''),'Понятно')};
+ for(const x of a){if(ev.get(x.id)?.kind!=='dl')x.id='r'+x.id.slice(1);const o=ev.get(x.id);put({lead:1440,rep:'',done:false,...o,...x,kind:'dl',made:Date.now()})}$('inc').value='';const h=a.filter(x=>alien({...x,kind:'dl'})).length;toast(`Дедлайнов от препода: ${a.length}`+(h?`, из них не для тебя: ${h}`:''),'Понятно')};
 function dform(e){dedit=e?.id||null;$('dw').value=e?.title||'';$('ds').value=e?.subj||'';$('dd').value=e?.date||K(add(new Date,1));$('dh').value=e?e.time||'':'23:59';dmode();if(e)$('dw').focus()}
 function dmode(){$('dgo').textContent=dedit?'Сохранить':'Добавить дедлайн';$('dno').hidden=$('dx').hidden=!dedit;$('dgo').classList.toggle('wide',!dedit)}
 $('dx').onclick=()=>dform();$('dno').onclick=()=>{const e=ev.get(dedit);dform();if(e){skip(e.id);rm(e)}};
