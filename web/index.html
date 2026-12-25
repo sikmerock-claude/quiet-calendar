@@ -316,6 +316,7 @@ const plan=()=>{if(ready&&window.native?.plan)window.native.plan(JSON.stringify(
 const taken=()=>{let l=[];try{l=JSON.parse(window.native?.taken?.()||'[]')}catch{}for(const id of l){const e=ev.get(id);if(e?.kind==='dl'&&!e.done)put({...e,done:true,made:Date.now()})}};
 window.phoneOpen=(what,text)=>{taken();if(what==='new'){tab(0);pick(K(new Date));setTimeout(()=>$('title').focus(),50)}
  else if(what==='share'){if(/QC1:/.test(text)){tab(1);sub(0);$('inc').value=text;$('inc').scrollIntoView({block:'center'})}else{tab(0);pick(K(new Date));$('title').value=String(text).trim().slice(0,200);$('title').focus()}}else if(what==='today')pick(K(new Date))};
+window.phoneNew=()=>toast('Вышла новая версия приложения','Скачать',()=>window.Phone?.update?.(),0);
 const local=()=>{setTimeout(plan);try{localStorage.setItem('events',JSON.stringify([...ev.values()]))}catch{toast('Не сохранилось','Понятно')}};
 const get=k=>{try{return localStorage.getItem(k)||''}catch{return''}},keep=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch{}};
 let dedit=null,cur=0,pane=0,showAll=false;

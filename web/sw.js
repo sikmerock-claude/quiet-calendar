@@ -1,4 +1,4 @@
-const C='cal-54f57ff22d',A=['/','/inter-latin-wght-normal.woff2','/inter-cyrillic-wght-normal.woff2','/icon-192.png','/manifest.webmanifest'];
+const C='cal-8d19701a60',A=['/','/inter-latin-wght-normal.woff2','/inter-cyrillic-wght-normal.woff2','/icon-192.png','/manifest.webmanifest'];
 addEventListener('install',e=>{skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(A)))});
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x!=='key').map(x=>caches.delete(x)))).then(()=>clients.claim())));
 addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname==='/key')return;
